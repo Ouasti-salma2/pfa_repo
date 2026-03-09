@@ -11,8 +11,9 @@ namespace pfa__.net.Mapper
             {
                 IdRegle        = regle.IdRegle,
                 DateRegle      = regle.DateRegle,
-                HeureDebut     = regle.HeureDebut,
-                HeureFin       = regle.HeureFin,
+                // ✅ TimeSpan -> string
+                HeureDebut     = regle.HeureDebut.ToString(@"hh\:mm\:ss"),
+                HeureFin       = regle.HeureFin.ToString(@"hh\:mm\:ss"),
                 IdEquipement   = regle.IdEquipement,
                 NomEquipement  = regle.Equipement?.Nom ?? string.Empty,
                 TypeEquipement = regle.Equipement?.Etat ?? string.Empty,
@@ -24,9 +25,10 @@ namespace pfa__.net.Mapper
         {
             return new Regle
             {
-                DateRegle    = dto.ChaqueJour ? null : dto.DateRegle, // ✅ null si ChaqueJour
-                HeureDebut   = dto.HeureDebut,
-                HeureFin     = dto.HeureFin,
+                DateRegle    = dto.ChaqueJour ? null : dto.DateRegle,
+                // ✅ string -> TimeSpan
+                HeureDebut   = TimeSpan.Parse(dto.HeureDebut),
+                HeureFin     = TimeSpan.Parse(dto.HeureFin),
                 IdEquipement = dto.IdEquipement,
                 ChaqueJour   = dto.ChaqueJour
             };

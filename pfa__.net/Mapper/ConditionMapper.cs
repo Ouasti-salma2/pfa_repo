@@ -10,21 +10,14 @@ namespace pfa__.net.Mapper
             return new ConditionDto
             {
                 Id             = condition.Id,
-                IdEquipement   = condition.IdEquipement,
-                NomEquipement  = condition.Equipement?.Nom ?? string.Empty,
-                TypeEquipement = condition.Equipement?.Etat ?? string.Empty,
+                IdRegle        = condition.IdRegle,
+                IdEquipement   = condition.Regle?.IdEquipement ?? 0,
+                NomEquipement  = condition.Regle?.Equipement?.Nom ?? string.Empty,
+                TypeEquipement = condition.Regle?.Equipement?.Etat ?? string.Empty,
+                HeureDebut     = condition.Regle?.HeureDebut.ToString(@"hh\:mm\:ss") ?? string.Empty,
+                HeureFin       = condition.Regle?.HeureFin.ToString(@"hh\:mm\:ss")   ?? string.Empty,
                 Valeur         = condition.Valeur,
-                DateHeure      = condition.DateHeure.ToString("yyyy-MM-ddTHH:mm:ss") // ✅ DateTime → string
-            };
-        }
-
-        public static ConditionHistorique ToModel(ConditionCreateDto dto)
-        {
-            return new ConditionHistorique
-            {
-                IdEquipement = dto.IdEquipement,
-                Valeur       = dto.Valeur,
-                DateHeure    = DateTime.Now
+                DateHeure      = condition.DateHeure.ToString("yyyy-MM-ddTHH:mm:ss")
             };
         }
 

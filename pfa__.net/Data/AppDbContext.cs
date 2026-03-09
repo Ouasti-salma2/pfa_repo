@@ -7,13 +7,10 @@ namespace pfa__.net.Data
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
-        // DbSets de ta copine
         public DbSet<Piece> Pieces { get; set; }
         public DbSet<PieceType> PieceTypes { get; set; }
         public DbSet<Equipement> Equipements { get; set; }
         public DbSet<EquipementType> EquipementTypes { get; set; }
-
-        // DbSets de toi
         public DbSet<Regle> Regles { get; set; }
         public DbSet<ConditionHistorique> ConditionHistoriques { get; set; }
 
@@ -28,6 +25,22 @@ namespace pfa__.net.Data
             // --- EquipementType ---
             modelBuilder.Entity<EquipementType>()
                 .HasKey(et => et.id_type);
+
+            // --- Piece : clé primaire + auto increment ---
+            modelBuilder.Entity<Piece>()
+                .HasKey(p => p.Id_Piece);
+
+            modelBuilder.Entity<Piece>()
+                .Property(p => p.Id_Piece)
+                .ValueGeneratedOnAdd();
+
+            // --- Equipement : clé primaire + auto increment ---
+            modelBuilder.Entity<Equipement>()
+                .HasKey(e => e.Id_Equipement);
+
+            modelBuilder.Entity<Equipement>()
+                .Property(e => e.Id_Equipement)
+                .ValueGeneratedOnAdd();
 
             // --- Piece -> PieceType ---
             modelBuilder.Entity<Piece>()
@@ -57,18 +70,18 @@ namespace pfa__.net.Data
             {
                 entity.ToTable("regle");
                 entity.HasKey(r => r.IdRegle);
-                entity.Property(r => r.IdRegle).HasColumnName("id_regle");
+                entity.Property(r => r.IdRegle)
+                      .HasColumnName("id_regle")
+                      .ValueGeneratedOnAdd();
                 entity.Property(r => r.DateRegle).HasColumnName("dateRegle");
                 entity.Property(r => r.ChaqueJour).HasColumnName("chaque_jour");
                 entity.Property(r => r.IdEquipement).HasColumnName("id_equipement");
 
                 entity.Property(r => r.HeureDebut)
-                      .HasColumnName("heureDebut")
-                      .HasColumnType("varchar(10)");
+                      .HasColumnName("heureDebut");
 
                 entity.Property(r => r.HeureFin)
-                      .HasColumnName("heureFin")
-                      .HasColumnType("varchar(10)");
+                      .HasColumnName("heureFin");
 
                 entity.HasOne(r => r.Equipement)
                       .WithMany(e => e.Regles)
@@ -81,15 +94,27 @@ namespace pfa__.net.Data
             {
                 entity.ToTable("condition_historique");
                 entity.HasKey(c => c.Id);
-                entity.Property(c => c.Id).HasColumnName("id");
-                entity.Property(c => c.IdEquipement).HasColumnName("id_equipement");
+                entity.Property(c => c.Id)
+                      .HasColumnName("id")
+                      .ValueGeneratedOnAdd();
+                entity.Property(c => c.IdRegle).HasColumnName("id_regle");
                 entity.Property(c => c.Valeur).HasColumnName("valeur");
                 entity.Property(c => c.DateHeure).HasColumnName("date_heure");
 
-                entity.HasOne(c => c.Equipement)
-                      .WithMany(e => e.ConditionHistoriques)
-                      .HasForeignKey(c => c.IdEquipement);
+                // ✅ Relation ConditionHistorique -> Regle (via id_regle)
+                entity.HasOne(c => c.Regle)
+                      .WithMany(r => r.ConditionHistoriques)
+                      .HasForeignKey(c => c.IdRegle)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
+
+            // ✅ Relation Equipement -> ConditionHistoriques (via Regle, pas de FK directe)
+            // On passe par la Regle pour éviter la colonne fantôme EquipementId_Equipement
+            modelBuilder.Entity<Equipement>()
+                .HasMany(e => e.ConditionHistoriques)
+                .WithOne()
+                .HasForeignKey(c => c.IdRegle)
+                .IsRequired(false);
         }
     }
 }
